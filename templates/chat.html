@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Turbinex</title>
+<link rel="stylesheet" href="/static/css/chat.css?v=rag004">
+</head>
+<body>
+<div class="container" id="container">
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <button class="sidebar-icon-btn sidebar-main-toggle" onclick="toggleSidebar()">☰</button>
+            <button class="sidebar-icon-btn sidebar-extra-btn">✎</button>
+        </div>
+        <div class="sidebar-content">
+            <button class="new-chat-btn" onclick="newChat()">
+                <span class="plus">＋</span>
+                <span class="label">New Chat</span>
+            </button>
+            <div class="chat-list-wrap">
+                <div class="chat-list-title">Recent Chats</div>
+                <div id="chat-list"></div>
+            </div>
+        </div>
+    </div>
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="mobile-toggle" onclick="toggleSidebar()">☰</button>
+                <div>
+                    <div class="brand">Turbinex</div>
+                    <div class="page-subtitle">Clean. Focused. Ready to build.</div>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="top-pill">FastAPI</div>
+                <div class="top-pill">Local LLM</div>
+                <button id="login-btn" class="auth-btn" onclick="openAuthModal('login')">Login</button>
+                <button id="register-btn" class="auth-btn primary" onclick="openAuthModal('register')">Register</button>
+                <div id="user-chip" class="user-chip">
+                    <span id="user-email"></span>
+                    <button onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </div>
+        <div id="home-screen" class="home-screen">
+            <div class="home-inner">
+                <div class="logo">TURBINEX</div>
+                <div class="home-input-wrap">
+                    <input id="home-input" placeholder="Ask anything..." />
+                    <button class="home-send-btn" onclick="submitHomeInput()">Send</button>
+                </div>
+            </div>
+        </div>
+        <div class="messages" id="messages"></div>
+        <div class="input-shell">
+            <div class="input-area">
+                <input id="input" placeholder="Message Turbinex..." />
+                <button class="send-btn" onclick="sendMessage()">Send</button>
+            </div>
+            <div class="footer-note">Turbinex can make mistakes. Check important info.</div>
+        </div>
+    </div>
+    <div class="right-rail">
+        <button class="rail-btn" title="Summary" onclick="openSummaryPanel()">⌘</button>
+        <button class="rail-btn" title="Knowledge" onclick="openKnowledgePanel()">📚</button>
+        <button class="rail-btn" title="功能預留">☆</button>
+        <button class="rail-btn" title="功能預留">⚙</button>
+        <button class="rail-btn" title="AI Personality" onclick="openPersonalityPanel()">🎭</button>
+    </div>
+</div>
+<div class="modal-backdrop" id="auth-backdrop" onclick="handleBackdropClick(event)">
+    <div class="modal">
+        <div class="modal-title" id="auth-title">Login</div>
+        <div class="modal-subtitle" id="auth-subtitle">Welcome back!</div>
+        <div class="form-group">
+            <label class="form-label">Email</label>
+            <input id="auth-email" class="form-input" type="email" placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+            <label class="form-label">Password</label>
+            <input id="auth-password" class="form-input" type="password" placeholder="At least 6 characters" />
+        </div>
+        <div class="form-error" id="auth-error"></div>
+        <div class="modal-actions">
+            <button class="auth-btn" onclick="closeAuthModal()">Cancel</button>
+            <button class="auth-btn primary" id="auth-submit-btn" onclick="submitAuth()">Login</button>
+        </div>
+    </div>
+</div>
+<div class="summary-panel" id="summary-panel">
+    <div class="summary-header">
+        <div>
+            <div class="summary-title">Conversation Memory</div>
+            <div class="summary-subtitle">Structured summary of this chat</div>
+        </div>
+        <div class="summary-actions">
+            <button class="summary-icon-btn" onclick="refreshSummary()">↻</button>
+            <button class="summary-icon-btn" onclick="closeSummaryPanel()">×</button>
+        </div>
+    </div>
+    <pre id="summary-content" class="summary-content">No summary yet.</pre>
+</div>
+<div class="knowledge-panel" id="knowledge-panel">
+    <div class="summary-header">
+        <div>
+            <div class="summary-title">Knowledge Base</div>
+            <div class="summary-subtitle">Upload text knowledge for RAG</div>
+        </div>
+        <button class="summary-icon-btn" onclick="closeKnowledgePanel()">×</button>
+    </div>
+    <div class="knowledge-body">
+        <input id="knowledge-title" class="knowledge-input" placeholder="Title..." />
+        <textarea
+            id="knowledge-content"
+            class="knowledge-textarea"
+            placeholder="Paste your knowledge text here..."
+        ></textarea>
+        <button class="knowledge-save-btn" onclick="saveKnowledge()">Save Knowledge</button>
+        <div class="knowledge-status" id="knowledge-status"></div>
+        <div class="knowledge-list-title">Uploaded Knowledge</div>
+        <div id="knowledge-list" class="knowledge-list"></div>
+    </div>
+</div>
+<div class="personality-panel" id="personality-panel">
+    <div class="summary-header">
+        <div>
+            <div class="summary-title">AI Personality</div>
+            <div class="summary-subtitle">Control how AI behaves</div>
+        </div>
+        <button class="summary-icon-btn" onclick="closePersonalityPanel()">×</button>
+    </div>
+    <div class="knowledge-body">
+        <select id="personality-select" class="knowledge-input" onchange="changePersonality()">
+            <option value="balanced">Balanced</option>
+            <option value="precise">Precise</option>
+            <option value="creative">Creative</option>
+            <option value="socratic">Socratic</option>
+            <option value="technical">Technical</option>
+        </select>
+        <div id="personality-status" class="knowledge-status"></div>
+    </div>
+</div>
+<script src="/static/js/chat.js?v=rag004"></script>
+</body>
+</html>
